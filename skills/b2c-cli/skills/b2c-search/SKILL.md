@@ -7,7 +7,7 @@ description: Test Agentic Commerce Search (semantic search) against native (lexi
 
 Test Agentic Commerce Search (ACS, the semantic engine) against native (lexical) search through the Shopper Search API. `b2c search status` checks whether ACS is serving a site, `b2c search capture` runs a query list through `productSearch` and saves the ranked results with their prices, refinements, and sorting options, `b2c search diff` compares two captures query by query, and `b2c search analyze` compares a native and a semantic capture and lists findings with likely causes. `diff` and `analyze` report differences only and have no pass or fail verdict, so summarize what changed and let the user decide what is acceptable.
 
-This skill covers the API only. A check of the storefront page itself will come later as a Playwright-based skill.
+This skill covers the API only. To compare the storefront search page as well, and to compare it with Agentic Commerce Search on and off, use `b2c-cli:b2c-storefront-search`.
 
 > **Tip:** If `b2c` is not installed globally, use `npx @salesforce/b2c-cli` instead (e.g., `npx @salesforce/b2c-cli search status --query "red dress"`).
 
@@ -187,6 +187,24 @@ b2c search analyze --scapi-lexical scapi-lexical-browse-price-asc.json --scapi-s
 ```
 
 Run `diff` for each pair and read the results as described below. Compare browse captures only with browse captures: `diff` warns when one side is a browse and the other a keyword search, and `analyze` rejects the mix. Report the sort results for search and for categories separately, for example "price low to high is applied on search results but unordered on 2 of 3 categories". `analyze` adds findings with likely causes. Summarize per variant what changed and what the user should look at. Do not declare a pass or fail.
+
+### 8. Build the HTML report
+
+`scripts/build-acs-report.mjs` (next to this file; Node only, no install) turns the captures into one plain-language HTML page. It finds every `scapi-lexical<suffix>.json` + `scapi-semantic<suffix>.json` pair in the folder, and `analysis<suffix>.json` when there is one. It only reads them; the captures stay as they are.
+
+```bash
+node "<skill base directory>/scripts/build-acs-report.mjs" --dir . --output acs-report.html
+open acs-report.html
+```
+
+`--exclude <regex>` skips suffixes, for example `--exclude '^-24'` for the `-24` captures `b2c-cli:b2c-storefront-search` writes; `--title` replaces the default title. The page has two tables, each with an **Agentic Commerce Search** column, a **Native search** column, and a **Comparison** column of short pointers:
+
+1. **Search results**: one row per query, with each engine's result count and first 5 products (the rest of the top 10 behind "Show more"). Products in both top 10 lists are green; the same name under another product ID is yellow. The comparison says how many of the top 10 are the same, whether the first product is the same, and flags zero results and large count gaps.
+2. **Sorting, filters, and category pages**: one row per variant, with zero results, whether each price sort is applied (and the queries it is not applied on), and the engine that answered; then the sort options and filters each engine offers, and the ones only one engine offers.
+
+The `analyze` findings are in a collapsed section below the tables.
+
+Tell the user that "same products in top 10" (overlap) counts the products both engines show in their first 10, in any order: 4 of 10 means 4 of the products are in both lists. The report holds product data; keep it out of version control like the captures.
 
 ### Other comparisons
 
