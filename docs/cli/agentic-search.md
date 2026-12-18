@@ -14,6 +14,8 @@ The `agentic-search readiness` commands review a site's downloaded Business Mana
 
 The review runs locally on the files you supply. It needs no credentials or instance, makes no network requests, and changes nothing. It reads the exports as Business Manager writes them: catalog, price book, and inventory list XML (`.xml` or `.xml.gz`), and site archives (`.zip`) from Site Import & Export or [`b2c job export`](./jobs.md#b2c-job-export).
 
+Custom `datetime` attributes accept native Business Manager compact timezone offsets, such as `2022-10-10T05:00:00.000+0000`, as well as `Z` and colon-separated offsets such as `+00:00`. Valid exported values do not need to be rewritten. Invalid calendar dates and out-of-range timezone offsets still produce type findings; date-only attributes and activation dates retain their existing validation rules.
+
 A typical review:
 
 ```bash
