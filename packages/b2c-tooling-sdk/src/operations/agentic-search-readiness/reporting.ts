@@ -412,8 +412,15 @@ function missingSection(result: ReportInput): string {
   const item = (check: ReportCheckInput): string => {
     let inputs = unique(check.missing_inputs ?? []);
     if (!inputs.length) inputs = ['Confirm the complete exports and intended setup for the selected site.'];
+    const assessed = check.affected_scope?.assessed_count ?? 0;
+    const unit = UNIT_LABELS[check.affected_scope?.unit ?? ''] ?? 'entities';
+    const partial =
+      assessed > 0
+        ? `<p>Partially assessed: ${grouped(assessed)} ${escapeHtml(assessed === 1 ? (SINGULAR_UNITS[unit] ?? unit) : unit)} assessed. ${escapeHtml(check.description ?? '')}</p>`
+        : '';
     return (
       `<li><strong>${escapeHtml(check.title === undefined ? 'Check not completed' : check.title)}</strong>` +
+      partial +
       htmlList(inputs) +
       '</li>'
     );

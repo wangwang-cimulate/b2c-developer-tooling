@@ -136,6 +136,27 @@ describe('agentic-search readiness show', () => {
     expect(text).to.include('12 of 12 missing inputs name specific items that stopped the check.');
   });
 
+  it('shows retained partial counts in both the overview and check detail', async () => {
+    const report = sampleReport();
+    const check = report.checks[3];
+    check.validation_id = 'SRC-VAR-DEFINITION';
+    check.title = 'Variation definitions';
+    check.affected_scope.unit = 'product_families';
+    check.affected_scope.assessed_count = 2;
+    check.affected_scope.affected_count = 0;
+    check.missing_inputs = ["Review product 'incomplete' and provide the variation attribute definitions."];
+    fs.writeFileSync(path.join(tmp, 'results.json'), JSON.stringify(report));
+
+    await (await createCommand(tmp)).run();
+    expect(output()).to.include('partially assessed: 2 product families');
+    expect(output()).not.to.include('how much else was compared is not reported');
+    stdout.resetHistory();
+    await (await createCommand(tmp, {check: 'SRC-VAR-DEFINITION'})).run();
+    expect(output()).to.include('Status: partially assessed');
+    expect(output()).to.include('Assessed: 2 product families');
+    expect(output()).not.to.include('How much else the check compared is not reported');
+  });
+
   it('returns the report in JSON mode', async () => {
     const command = await createCommand(tmp, {}, true);
 

@@ -162,7 +162,7 @@ describe('agentic-search readiness check', () => {
     const written = JSON.parse(fs.readFileSync(path.join(reportDirectory, 'results.json'), 'utf8'));
     expect(written).to.deep.equal(result.report);
     expect(written.site_id).to.equal('RefArch');
-    expect(written.checks).to.have.length(59);
+    expect(written.checks).to.have.length(60);
     const whitespace = written.checks.find((check: any) => check.validation_id === 'SRC-ID-WHITESPACE');
     expect(whitespace.status).to.equal('failed');
     expect(process.exitCode).to.equal(1);

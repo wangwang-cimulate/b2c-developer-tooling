@@ -52,19 +52,19 @@ b2c agentic-search readiness inspect <paths...>
 
 ### Arguments
 
-| Argument | Description | Required |
-|----------|-------------|----------|
-| `paths` | Export files (`.xml`, `.xml.gz`, `.zip`) or directories that hold them. Accepts many. | Yes |
+| Argument | Description                                                                           | Required |
+| -------- | ------------------------------------------------------------------------------------- | -------- |
+| `paths`  | Export files (`.xml`, `.xml.gz`, `.zip`) or directories that hold them. Accepts many. | Yes      |
 
 ### Flags
 
 In addition to [global flags](./index#global-flags):
 
-| Flag | Description | Default |
-|------|-------------|---------|
-| `--site-id`, `-s` | Compare only this site's assignments with the supplied exports | |
-| `--max-bytes` | Largest total of decompressed XML to read, in bytes | `536870912` (512 MiB) |
-| `--max-files` | Most XML files to read, including archive members | `1000` |
+| Flag              | Description                                                    | Default               |
+| ----------------- | -------------------------------------------------------------- | --------------------- |
+| `--site-id`, `-s` | Compare only this site's assignments with the supplied exports |                       |
+| `--max-bytes`     | Largest total of decompressed XML to read, in bytes            | `536870912` (512 MiB) |
+| `--max-files`     | Most XML files to read, including archive members              | `1000`                |
 
 ### Output
 
@@ -86,44 +86,48 @@ b2c agentic-search readiness check <paths...>
 
 ### Arguments
 
-| Argument | Description | Required |
-|----------|-------------|----------|
-| `paths` | Export files (`.xml`, `.xml.gz`, `.zip`) or directories that hold them. Accepts many. | Yes |
+| Argument | Description                                                                           | Required |
+| -------- | ------------------------------------------------------------------------------------- | -------- |
+| `paths`  | Export files (`.xml`, `.xml.gz`, `.zip`) or directories that hold them. Accepts many. | Yes      |
 
 ### Flags
 
 In addition to [global flags](./index#global-flags):
 
-| Flag | Description | Default |
-|------|-------------|---------|
-| `--site-id`, `-s` | Site to review. When the exports hold more than one site and none is selected, the checks that need a site are not assessed. | |
-| `--catalog-id`, `-c` | Catalog to review. Repeatable. | Every supplied catalog |
-| `--output`, `-o` | New directory for the report. The command refuses to write into a directory that exists. | `reports/<time>-<random>` next to the first path |
-| `--max-bytes` | Largest total of decompressed XML to read, in bytes | `536870912` (512 MiB) |
-| `--max-files` | Most XML files to read, including archive members | `1000` |
+| Flag                 | Description                                                                                                                  | Default                                          |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `--site-id`, `-s`    | Site to review. When the exports hold more than one site and none is selected, the checks that need a site are not assessed. |                                                  |
+| `--catalog-id`, `-c` | Catalog to review. Repeatable.                                                                                               | Every supplied catalog                           |
+| `--output`, `-o`     | New directory for the report. The command refuses to write into a directory that exists.                                     | `reports/<time>-<random>` next to the first path |
+| `--max-bytes`        | Largest total of decompressed XML to read, in bytes                                                                          | `536870912` (512 MiB)                            |
+| `--max-files`        | Most XML files to read, including archive members                                                                            | `1000`                                           |
 
 ### Report
 
 The report directory holds:
 
-| File | Contents |
-|------|----------|
-| `results.html` | The report to read: flagged checks by area, with evidence, the affected share, and correction steps, and the checks that could not be assessed |
-| `results.json` | Every check result, for tools. Read it with `b2c agentic-search readiness show`. |
-| `checks.csv` | One row per check: status, severity, and counts |
-| `affected-products.csv` | Every affected item per check. Written only when a check has affected items. |
+| File                    | Contents                                                                                                                                       |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `results.html`          | The report to read: flagged checks by area, with evidence, the affected share, and correction steps, and the checks that could not be assessed |
+| `results.json`          | Every check result, for tools. Read it with `b2c agentic-search readiness show`.                                                               |
+| `checks.csv`            | One row per check: status, severity, and counts                                                                                                |
+| `affected-products.csv` | Every affected item per check. Written only when a check has affected items.                                                                   |
 
 Each check is **failed** or **to review** (flagged, with BLOCKING or WARNING severity), **passed**, **not applicable** (nothing in the data it applies to), or **not assessed** (an export, a setting, or a business decision it needs is missing, or named items stopped it). A check that was not assessed is neither a pass nor a fail.
+
+Variation checks retain counts for comparisons they completed even when another product family could not be checked. A check with no findings and some completed comparisons is shown as **partially assessed**, with the assessed counts and remaining limitations. Its JSON status remains `not_assessed`; it is not a full-catalog pass. The group-mismatch check is **not applicable** when the supplied scope contains no variation groups, even if unrelated families lack variation definitions. Missing variant values are reported by `SRC-VAR-VALUE-MISSING`; the invalid-value check references that finding rather than repeating the same missing-value request.
+
+`SRC-VAR-DEFINITION-MISSING` reports a warning when a base product declares variants or variation groups but supplies no variation attribute definitions. Existing variation checks exclude those families and reference the finding in their scope notes. They can pass for the remaining assessed families without claiming the excluded families passed. When no comparisons can be assessed, they remain **not assessed**. Missing shared definitions and conflicting snapshots remain assessment limitations, not missing-declaration findings. Confirm the original exports and Business Manager setup before changing data.
 
 A review that completes with no flagged checks is not a launch approval. The exports cannot show customer intent, such as launch languages or which products must be in stock, and a passed check says nothing about data that was not supplied.
 
 ### Exit Codes
 
-| Code | Meaning |
-|------|---------|
-| `0` | The review ran and flagged no checks |
-| `1` | The review ran and flagged at least one check |
-| `2` | An input problem or an error stopped the review. No report was written. |
+| Code | Meaning                                                                 |
+| ---- | ----------------------------------------------------------------------- |
+| `0`  | The review ran and flagged no checks                                    |
+| `1`  | The review ran and flagged at least one check                           |
+| `2`  | An input problem or an error stopped the review. No report was written. |
 
 With `--json`, the command returns the report directory and the full report (`{reportDirectory, report}`) and uses the same exit codes.
 
@@ -141,17 +145,17 @@ b2c agentic-search readiness show <report>
 
 ### Arguments
 
-| Argument | Description | Required |
-|----------|-------------|----------|
-| `report` | Report directory written by `agentic-search readiness check`, or its `results.json` file | Yes |
+| Argument | Description                                                                              | Required |
+| -------- | ---------------------------------------------------------------------------------------- | -------- |
+| `report` | Report directory written by `agentic-search readiness check`, or its `results.json` file | Yes      |
 
 ### Flags
 
 In addition to [global flags](./index#global-flags):
 
-| Flag | Description | Default |
-|------|-------------|---------|
-| `--check` | Show the details of this check (validation ID, for example `SRC-IMAGE-REQUIRED`) | |
+| Flag      | Description                                                                      | Default |
+| --------- | -------------------------------------------------------------------------------- | ------- |
+| `--check` | Show the details of this check (validation ID, for example `SRC-IMAGE-REQUIRED`) |         |
 
 ### Output
 

@@ -525,7 +525,10 @@ export class CheckResult {
     let scope =
       this.affectedScope ??
       createAffectedScope({occurrenceCount: this.findings.reduce((total, finding) => total + finding.count, 0)});
-    if (this.status === 'not_assessed') {
+    if (
+      this.status === 'not_assessed' &&
+      !(scope.assessedCount && scope.assessedCount > 0 && scope.affectedCount === 0)
+    ) {
       scope = {
         ...scope,
         affectedCount: null,

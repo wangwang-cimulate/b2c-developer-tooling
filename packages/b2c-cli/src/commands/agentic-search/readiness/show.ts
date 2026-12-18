@@ -87,8 +87,16 @@ export default class AgenticSearchReadinessShow extends BaseCommand<typeof Agent
   private printCheck(report: ReadinessReport, check: ReportCheck, directory: string): void {
     const row = findingRows(report).find((item) => item.validation_id === check.validation_id);
     const scope = check.affected_scope;
+    const partial = check.status === 'not_assessed' && (scope.assessed_count ?? 0) > 0;
     ux.stdout(`${safe(check.validation_id)}: ${safe(check.title)}`);
-    ux.stdout(`Status: ${STATUS_LABELS[check.status] ?? safe(check.status)} · ${safe(check.priority)}`);
+    ux.stdout(
+      `Status: ${partial ? 'partially assessed' : (STATUS_LABELS[check.status] ?? safe(check.status))} · ${safe(check.priority)}`,
+    );
+    if (partial) {
+      ux.stdout(
+        `Assessed: ${scope.assessed_count} ${safe(scope.unit.replaceAll('_', ' '))}; no issues found in these comparisons. Other comparisons remain unverified.`,
+      );
+    }
     if (check.customer_advice.importance) ux.stdout(`Importance: ${safe(check.customer_advice.importance)}`);
     ux.stdout(`\n${safe(check.description)}`);
     if (check.customer_advice.potential_impact) ux.stdout(`\nImpact: ${safe(check.customer_advice.potential_impact)}`);
@@ -134,7 +142,7 @@ export default class AgenticSearchReadinessShow extends BaseCommand<typeof Agent
       if (named > 0) {
         ux.stdout(
           `${named} of ${plural(missing.length, 'missing input')} name specific items that stopped the check. ` +
-            'How much else the check compared is not reported.',
+            (partial ? 'Other comparisons remain unverified.' : 'How much else the check compared is not reported.'),
         );
       }
     }
@@ -190,9 +198,14 @@ export default class AgenticSearchReadinessShow extends BaseCommand<typeof Agent
       for (const check of unassessed) {
         const markers: string[] = [];
         if (required.has(check.validation_id)) markers.push('required for this review');
+        const assessed = check.affected_scope.assessed_count ?? 0;
+        if (assessed > 0)
+          markers.push(`partially assessed: ${assessed} ${safe(check.affected_scope.unit.replaceAll('_', ' '))}`);
         const named = check.missing_inputs.filter((input) => NAMED_ITEM.test(input)).length;
         if (named > 0) {
-          markers.push(`stopped by ${plural(named, 'named item')}; how much else was compared is not reported`);
+          markers.push(
+            `stopped by ${plural(named, 'named item')}${assessed > 0 ? '; other comparisons remain unverified' : '; how much else was compared is not reported'}`,
+          );
         }
         const marker = markers.length > 0 ? ` [${markers.join('; ')}]` : '';
         ux.stdout(`  ${check.validation_id.padEnd(37)} ${safe(check.title)}${marker}`);

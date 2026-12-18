@@ -1009,6 +1009,27 @@ export const SRC_PRICE_008: CheckDefinition = {
   blocking: false,
 };
 
+export const SRC_VAR_DEFINITION_MISSING: CheckDefinition = {
+  validationId: 'SRC-VAR-DEFINITION-MISSING',
+  group: 'product_setup',
+  title: 'A variation family has no variation attribute definitions',
+  description:
+    'A supplied base product declares variants or variation groups but supplies no variation attribute definitions. This finding describes the exports, not the live Business Manager configuration.',
+  recommendation:
+    'Verify the exports are complete, then review the indicated base product in Business Manager. Supply its local or shared variation attribute declarations before comparing variant values.',
+  errorCode: 'variation_definition_missing',
+  steps: [
+    'Confirm the supplied catalog exports are complete and from one snapshot.',
+    "Open the indicated base product's Variations tab in Business Manager and verify its local or shared variation attributes. Correct genuinely missing declarations, then export fresh files.",
+  ],
+  reviewPolicy: {
+    importance: 'Medium',
+    potentialImpact: 'Missing variation definitions prevent interpreting product options and comparing variant values.',
+    actionKind: 'check_in_bm',
+  },
+  blocking: false,
+};
+
 export const SRC_VAR_DEFINITION: CheckDefinition = {
   validationId: 'SRC-VAR-DEFINITION',
   group: 'product_setup',
@@ -1294,6 +1315,7 @@ export const CHECK_DEFINITIONS: ReadonlyMap<string, CheckDefinition> = new Map(
     SRC_PRICE_005,
     SRC_PRICE_006,
     SRC_PRICE_008,
+    SRC_VAR_DEFINITION_MISSING,
     SRC_VAR_DEFINITION,
     SRC_VAR_VALUE_MISSING,
     SRC_VAR_VALUE_INVALID,
